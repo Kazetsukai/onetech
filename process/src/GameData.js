@@ -189,7 +189,8 @@ class GameData {
         const id = filename.split('.')[0];
         const inPath = dir + "/" + filename;
         const outPath = this.staticDir + "/sprites/sprite_" + id + ".png";
-        spawnSync("convert", [inPath, outPath]);
+        const r = spawnSync("convert", [inPath, outPath]);
+        if (r.status !== 0) console.log("convert failed", inPath, r.status, r.error, String(r.stderr).slice(0, 300));
       }
     }
   }
