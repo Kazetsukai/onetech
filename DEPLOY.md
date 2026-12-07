@@ -32,7 +32,7 @@ Cloudflare only uploads files whose contents changed, so a game update uploads j
 
 The site uses the edge data when the first part of the hostname ends in `edge`, such as `edge.onetech.info` or `onetech-edge.<subdomain>.workers.dev`.
 
-GitHub disables scheduled workflows in public repositories after 60 days without commits. If that happens, re-enable the workflow from the Actions tab.
+GitHub disables scheduled workflows in public repositories after 60 days without commits. To prevent that, the workflow re-enables itself on the first of each month. If it is ever disabled anyway, re-enable it from the Actions tab.
 
 ## Alternatives
 
