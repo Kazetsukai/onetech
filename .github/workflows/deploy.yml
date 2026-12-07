@@ -3,6 +3,7 @@ name: Deploy
 on:
   schedule:
     - cron: "17 * * * *"
+    - cron: "0 0 1 * *"
   push:
     branches: [master]
   workflow_dispatch:
@@ -12,6 +13,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # GitHub disables scheduled workflows after 60 days without repo activity; re-enabling resets that timer.
+  keepalive:
+    if: github.event.schedule == '0 0 1 * *'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/deploy.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 120
