@@ -33,9 +33,9 @@ jobs:
       - name: Process game data and build site
         if: steps.deployed.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
         run: |
-          docker run --rm -v "$PWD:/app" -w /app node:10-bullseye bash -euo pipefail -c '
-            # Bullseye left Debian LTS in 2026, so its packages now live on the archive mirror.
-            sed -i "s#deb.debian.org#archive.debian.org#g; s#security.debian.org#archive.debian.org#g; /bullseye-updates/d" /etc/apt/sources.list
+          docker run --rm -v "$PWD:/app" -w /app node:10-buster bash -euo pipefail -c '
+            # Buster is EOL, so its packages now live on the archive mirror.
+            sed -i "s#deb.debian.org#archive.debian.org#g; s#security.debian.org#archive.debian.org#g; /buster-updates/d" /etc/apt/sources.list
             apt-get -o Acquire::Check-Valid-Until=false update -qq
             apt-get install -y -qq imagemagick libcairo2-dev libjpeg-dev libpango1.0-dev libgif-dev build-essential g++ libsox-fmt-mp3 sox
             npm ci
