@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: "17 * * * *"
   push:
-    branches: [master, cloudflare-deploy]
+    branches: [master]
   workflow_dispatch:
 
 concurrency:
