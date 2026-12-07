@@ -40,6 +40,7 @@ jobs:
             apt-get install -y -qq imagemagick libcairo2-dev libjpeg-dev libpango1.0-dev libgif-dev build-essential g++ libsox-fmt-mp3 sox
             npm ci
             (cd process && npm install)
+            for d in static static-edge; do mkdir -p public/$d/sprites public/$d/ground public/$d/sounds; done
             node process download
             npm run build
             chown -R '"$(id -u):$(id -g)"' /app
