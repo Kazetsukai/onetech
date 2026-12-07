@@ -34,6 +34,6 @@ The site uses the edge data when the first part of the hostname ends in `edge`, 
 
 GitHub disables scheduled workflows in public repositories after 60 days without commits. If that happens, re-enable the workflow from the Actions tab.
 
-## Building locally
+## Alternatives
 
-See the [README](README.md) for running the processing script and building the site on your own machine.
+To host the site on your own server instead, see [SERVER.md](SERVER.md). To build it on your own machine, see the [README](README.md).
