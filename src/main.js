@@ -5,7 +5,7 @@ import App from './App.vue'
 import Tippy from 'vue-tippy'
 import './css/tippy.css'
 
-if (window.location.hostname.startsWith("edge")) {
+if (window.location.hostname.split(".")[0].endsWith("edge")) {
   global.edge = true;
   global.staticPath = ROOT_PATH + "static-edge";
 } else {
