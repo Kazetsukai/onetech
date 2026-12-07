@@ -1,0 +1,75 @@
+name: Deploy
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Find latest game data commit
+        id: data
+        run: echo "sha=$(git ls-remote https://github.com/jasonrohrer/OneLifeData7.git HEAD | cut -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Check whether this combination is already deployed
+        id: deployed
+        uses: actions/cache/restore@v4
+        with:
+          path: .deployed
+          key: deployed-${{ steps.data.outputs.sha }}-${{ github.sha }}
+          lookup-only: true
+
+      - name: Process game data and build site
+        if: steps.deployed.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          docker run --rm -v "$PWD:/app" -w /app node:10-buster bash -euo pipefail -c '
+            # Buster is EOL, so its packages now live on the archive mirror.
+            sed -i "s#deb.debian.org#archive.debian.org#g; s#security.debian.org#archive.debian.org#g; /buster-updates/d" /etc/apt/sources.list
+            apt-get -o Acquire::Check-Valid-Until=false update -qq
+            apt-get install -y -qq imagemagick libcairo2-dev libjpeg-dev libpango1.0-dev libgif-dev build-essential g++ libsox-fmt-mp3 sox
+            npm ci
+            (cd process && npm install)
+            for d in static static-edge; do mkdir -p public/$d/sprites public/$d/ground public/$d/sounds; done
+            node process download
+            npm run build
+            chown -R '"$(id -u):$(id -g)"' /app
+          '
+
+      - uses: actions/setup-node@v6
+        if: steps.deployed.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
+        with:
+          node-version: 24
+
+      - name: Deploy to Cloudflare
+        if: steps.deployed.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
+        working-directory: deploy
+        env:
+          CF_SEND_TELEMETRY: "false"
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npm ci
+          ./stage.sh
+          npm run deploy:main
+          npm run deploy:edge
+
+      - name: Record deployment
+        if: steps.deployed.outputs.cache-hit != 'true'
+        run: mkdir -p .deployed && echo "${{ steps.data.outputs.sha }}" > .deployed/sha
+
+      - uses: actions/cache/save@v4
+        if: steps.deployed.outputs.cache-hit != 'true'
+        with:
+          path: .deployed
+          key: deployed-${{ steps.data.outputs.sha }}-${{ github.sha }}

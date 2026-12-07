@@ -75,4 +75,9 @@ export ONETECH_PROCESS_GIT_PATH="/path/to/my/awesome-mod-data"
 export ONETECH_PROCESS_GIT_URL="https://github.com/my/awesome-mod-data"
 ```
 
-After you have run the process and build scripts, push the changes up to your own fork. If you want to use GitHub Pages, you will need to remove `static` from `.gitignore`, and then you can go to the GitHub project settings and setup GitHub Pages to use the master branch. This will make the site publicly accessible.
+To host your fork, see [DEPLOY.md](DEPLOY.md). The deploy workflow is set up for the official game data, so for a mod you will need to pass these variables into its build step and change the OneLifeData7 URL it checks for updates. Mods only produce `static`, not `static-edge`, so deploy just the main site.
+
+
+## Deployment
+
+onetech.info is hosted on Cloudflare Workers and rebuilt by GitHub Actions whenever the game data changes. See [DEPLOY.md](DEPLOY.md) for details and how to set it up yourself.

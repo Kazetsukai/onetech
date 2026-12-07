@@ -1,5 +1,7 @@
 # Server Setup for onetech
 
+> onetech.info is now deployed to Cloudflare Workers by GitHub Actions, which is the recommended setup: see [DEPLOY.md](DEPLOY.md). This guide is an alternative if you want to host it on your own VPS. The processing script and build need Node 10 (`canvas@1` and `node-sass@4` don't build on newer versions).
+
 Here's how I setup a VPS to run onetech.info.
 
 ## Basic Setup

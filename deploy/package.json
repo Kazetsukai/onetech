@@ -1,0 +1,14 @@
+{
+  "name": "onetech-deploy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "stage": "./stage.sh",
+    "deploy:main": "ONETECH_SITE=main cf build && cf deploy --prebuilt",
+    "deploy:edge": "ONETECH_SITE=edge cf build && cf deploy --prebuilt"
+  },
+  "devDependencies": {
+    "cf": "^1.0.0-rc.7",
+    "wrangler": "^4.171.0"
+  }
+}
